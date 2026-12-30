@@ -1,0 +1,113 @@
+{{define "audio"}}
+{{template "layout_start" .}}
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">{{t "audio.title"}}</h1>
+  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "audio.subtitle"}}</p>
+</div>
+{{template "flash" .}}
+
+<section id="new" class="card mb-6">
+  <h2 class="mb-4 text-sm font-semibold">{{t "audio.new"}}</h2>
+  <form method="post" action="/audio" class="grid gap-4 md:grid-cols-2" data-loading-form>
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="md:col-span-2">
+      <label class="label" for="title">{{t "content.title_field"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+      <input class="input" id="title" name="title" type="text" maxlength="200">
+    </div>
+    <div class="md:col-span-2">
+      <label class="label" for="prompt">{{t "audio.text"}}</label>
+      <textarea class="input min-h-[100px]" id="prompt" name="prompt" required placeholder="{{t "audio.text_hint"}}"></textarea>
+    </div>
+    <div>
+      <label class="label" for="voice">{{t "audio.voice"}}</label>
+      <input class="input" id="voice" name="voice" type="text" value="alloy" placeholder="alloy / nova / onyx">
+    </div>
+    <div>
+      <label class="label" for="duration">{{t "video.duration"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+      <input class="input" id="duration" name="duration" type="number" min="1" max="600" placeholder="{{t "common.auto"}}">
+    </div>
+    <div>
+      <label class="label" for="provider">{{t "audio.provider"}}</label>
+      <select class="input" id="provider" name="provider_id">
+        <option value="0">{{t "content.provider_auto"}}</option>
+        {{range .Providers}}{{if and .Enabled (eq .Kind "audio")}}<option value="{{.ID}}">{{.Name}} · {{.Model}}</option>{{end}}{{end}}
+      </select>
+    </div>
+    <div>
+      <label class="label" for="tags">{{t "tags.label"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+      <input class="input" id="tags" name="tags" type="text" placeholder="podcast, promo">
+    </div>
+    <div>
+      <label class="label" for="folder">{{t "folders.label"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+      <input class="input" id="folder" name="folder" type="text" maxlength="80" placeholder="marketing">
+    </div>
+    <div class="md:col-span-2 flex justify-end">
+      <button type="submit" class="btn-primary" data-loading-text="{{t "audio.generating"}}">{{t "audio.generate"}}</button>
+    </div>
+  </form>
+</section>
+
+{{template "jobs_panel" .}}
+
+<section class="card">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-sm font-semibold">{{t "dash.audios"}}</h2>
+    <form method="get" action="/audio" class="flex items-center gap-2">
+      <input class="input !w-56 !py-1.5 text-sm" type="search" name="q" value="{{.Query}}" placeholder="{{t "content.search"}}">
+    </form>
+  </div>
+  {{if .Audios}}
+  <ul class="divide-y divide-slate-100 dark:divide-white/5">
+    {{range .Audios}}
+    <li class="flex flex-wrap items-center gap-4 py-3" data-asset-id="{{.ID}}">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-medium">{{.Title}}</p>
+        <p class="mt-0.5 text-xs text-slate-500">{{dateShort .CreatedAt}} · {{.ProviderName}} · {{bytesHuman .FileSize}}{{if .Folder}} · 📁 {{.Folder}}{{end}}</p>
+        {{if .Tags}}<div class="mt-1 flex flex-wrap gap-1">{{range .Tags}}<span class="badge !border-transparent !bg-slate-100 dark:!bg-white/10">#{{.}}</span>{{end}}</div>{{end}}
+        <audio class="mt-2 w-full max-w-md" controls preload="none" src="{{assetURL .}}"></audio>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" class="btn-ghost" data-action="edit-asset" data-id="{{.ID}}" data-title="{{.Title}}" data-tags="{{join .Tags ", "}}" data-folder="{{.Folder}}">{{t "common.edit"}}</button>
+        <button type="button" class="btn-ghost !text-rose-600 dark:!text-rose-400" data-action="delete-item" data-url="/api/assets/{{.ID}}" data-confirm="{{t "audio.confirm_delete"}}">{{t "common.delete"}}</button>
+      </div>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <div class="py-10 text-center">
+    <p class="text-sm font-medium">{{t "audio.empty"}}</p>
+    <p class="mt-1 text-xs text-slate-500">{{t "audio.empty_hint"}}</p>
+  </div>
+  {{end}}
+</section>
+
+<div id="asset-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#0b1120]">
+    <h2 class="mb-4 text-base font-semibold">{{t "asset.edit"}}</h2>
+    <form id="asset-form" class="grid gap-3">
+      <input type="hidden" name="id" id="am-id">
+      <div>
+        <label class="label" for="am-title">{{t "content.title_field"}}</label>
+        <input class="input" id="am-title" name="title" type="text">
+      </div>
+      <div>
+        <label class="label" for="am-tags">{{t "tags.label"}}</label>
+        <input class="input" id="am-tags" name="tags" type="text">
+      </div>
+      <div>
+        <label class="label" for="am-folder">{{t "folders.label"}}</label>
+        <input class="input" id="am-folder" name="folder" type="text">
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn-secondary" data-action="close-asset-modal">{{t "common.cancel"}}</button>
+        <button type="submit" class="btn-primary">{{t "common.save"}}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{{template "confirm_modal" .}}
+{{template "layout_end" .}}
+{{end}}

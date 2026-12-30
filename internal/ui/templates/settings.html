@@ -1,0 +1,161 @@
+{{define "settings"}}
+{{template "layout_start" .}}
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">{{t "settings.title"}}</h1>
+  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "settings.subtitle"}}</p>
+</div>
+{{template "flash" .}}
+
+<div class="grid gap-4 lg:grid-cols-2">
+  <section class="card">
+    <h2 class="mb-4 text-sm font-semibold">{{t "nav.general"}}</h2>
+    <form method="post" action="/settings" class="grid gap-4">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div>
+        <label class="label" for="site_name">{{t "settings.site_name"}}</label>
+        <input class="input" id="site_name" name="site_name" type="text" value="{{.Settings.SiteName}}" maxlength="120">
+      </div>
+      <div>
+        <label class="label" for="default_language">{{t "settings.default_language"}}</label>
+        <select class="input" id="default_language" name="default_language">
+          <option value="en" {{if eq .Settings.DefaultLanguage "en"}}selected{{end}}>English</option>
+          <option value="id" {{if eq .Settings.DefaultLanguage "id"}}selected{{end}}>Bahasa Indonesia</option>
+        </select>
+      </div>
+      {{if eq .Role "admin"}}
+      <label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3 text-sm dark:border-white/10">
+        <input type="checkbox" name="allow_registration" value="1" {{if .AllowRegistration}}checked{{end}} class="mt-0.5 h-4 w-4 rounded border-slate-300 text-cyan-600">
+        <span>
+          <span class="block font-medium">{{t "settings.allow_registration"}}</span>
+          <span class="mt-0.5 block text-xs text-slate-500">{{t "settings.allow_registration_hint"}}</span>
+        </span>
+      </label>
+      {{end}}
+      <div class="flex justify-end">
+        {{if eq .Role "admin"}}<button type="submit" class="btn-primary">{{t "settings.save"}}</button>{{end}}
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="mb-4 text-sm font-semibold">{{t "settings.appearance"}}</h2>
+    <p class="mb-3 text-xs text-slate-500">{{t "theme.hint"}}</p>
+    <div class="grid grid-cols-3 gap-2" data-theme-cards>
+      <button type="button" data-action="set-theme" data-theme="system" class="rounded-xl border p-3 text-left text-sm transition {{if eq .ThemePref "system"}}border-cyan-400 bg-cyan-50/50 dark:border-cyan-500/50 dark:bg-cyan-500/10{{else}}border-slate-200 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20{{end}}">
+        <span class="block font-medium">{{t "theme.system"}}</span>
+        <span class="mt-1 block text-xs text-slate-500">{{t "theme.hint"}}</span>
+      </button>
+      <button type="button" data-action="set-theme" data-theme="light" class="rounded-xl border p-3 text-left text-sm transition {{if eq .ThemePref "light"}}border-cyan-400 bg-cyan-50/50 dark:border-cyan-500/50 dark:bg-cyan-500/10{{else}}border-slate-200 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20{{end}}">
+        <span class="block font-medium">{{t "theme.light"}}</span>
+      </button>
+      <button type="button" data-action="set-theme" data-theme="dark" class="rounded-xl border p-3 text-left text-sm transition {{if eq .ThemePref "dark"}}border-cyan-400 bg-cyan-50/50 dark:border-cyan-500/50 dark:bg-cyan-500/10{{else}}border-slate-200 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20{{end}}">
+        <span class="block font-medium">{{t "theme.dark"}}</span>
+      </button>
+    </div>
+    <div class="mt-6">
+      <h3 class="mb-3 text-sm font-semibold">{{t "lang.label"}}</h3>
+      <p class="mb-3 text-xs text-slate-500">{{t "lang.hint"}}</p>
+      <div class="flex gap-2">
+        <form method="post" action="/lang"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="lang" value="en"><input type="hidden" name="redirect" value="settings"><button type="submit" class="btn-secondary {{if eq .Lang "en"}}!border-cyan-400 !text-cyan-600 dark:!text-cyan-400{{end}}">English</button></form>
+        <form method="post" action="/lang"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="lang" value="id"><input type="hidden" name="redirect" value="settings"><button type="submit" class="btn-secondary {{if eq .Lang "id"}}!border-cyan-400 !text-cyan-600 dark:!text-cyan-400{{end}}">Bahasa Indonesia</button></form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+  <section class="card">
+    <h2 class="mb-2 text-sm font-semibold">{{t "account.password_title"}}</h2>
+    <p class="mb-4 text-xs text-slate-500">{{t "account.password_hint"}}</p>
+    <form id="password-form" class="grid gap-3" action="/api/account/password" method="post">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div>
+        <label class="label" for="current_password">{{t "account.current_password"}}</label>
+        <input class="input" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="label" for="new_password">{{t "account.new_password"}}</label>
+          <input class="input" id="new_password" name="new_password" type="password" autocomplete="new-password" required minlength="8">
+        </div>
+        <div>
+          <label class="label" for="new_password2">{{t "auth.confirm_password"}}</label>
+          <input class="input" id="new_password2" type="password" autocomplete="new-password" required minlength="8">
+        </div>
+      </div>
+      <div class="flex justify-end"><button type="submit" class="btn-primary">{{t "account.change_password"}}</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="mb-2 flex items-center justify-between">
+      <h2 class="text-sm font-semibold">{{t "account.2fa_title"}}</h2>
+      {{if .TwoFAEnabled}}<span class="badge !border-emerald-300 !text-emerald-700 dark:!text-emerald-300">{{t "account.2fa_on"}}</span>{{else}}<span class="badge">{{t "account.2fa_off"}}</span>{{end}}
+    </div>
+    <p class="mb-4 text-xs text-slate-500">{{t "account.2fa_hint"}}</p>
+    {{if .TwoFAEnabled}}
+    <form id="twofa-disable-form" class="grid gap-3">
+      <div>
+        <label class="label" for="tfa-pass">{{t "auth.password"}}</label>
+        <input class="input" id="tfa-pass" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <div>
+        <label class="label" for="tfa-code">{{t "auth.2fa_code"}}</label>
+        <input class="input font-mono" id="tfa-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+      </div>
+      <div class="flex justify-end"><button type="submit" class="btn-danger">{{t "account.2fa_disable"}}</button></div>
+    </form>
+    {{else}}
+    <div id="twofa-setup" class="hidden">
+      <p class="mb-2 text-xs text-slate-500">{{t "account.2fa_setup_hint"}}</p>
+      <div class="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
+        <p class="text-[11px] uppercase tracking-wider text-slate-500">{{t "account.2fa_secret"}}</p>
+        <p id="twofa-secret" class="mt-1 break-all font-mono text-sm"></p>
+        <a id="twofa-uri" href="#" target="_blank" class="mt-2 inline-block text-xs text-cyan-600 hover:underline dark:text-cyan-400">{{t "account.2fa_open_uri"}}</a>
+      </div>
+      <div class="flex items-end gap-2">
+        <div class="flex-1">
+          <label class="label" for="tfa-enable-code">{{t "auth.2fa_code"}}</label>
+          <input class="input font-mono" id="tfa-enable-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6">
+        </div>
+        <button type="button" id="twofa-enable-btn" class="btn-primary">{{t "account.2fa_enable"}}</button>
+      </div>
+    </div>
+    <button type="button" id="twofa-setup-btn" class="btn-secondary">{{t "account.2fa_setup"}}</button>
+    {{end}}
+  </section>
+</div>
+
+<section class="card mt-4">
+  <h2 class="mb-4 text-sm font-semibold">{{t "settings.usage_title"}}</h2>
+  <div class="grid gap-3 sm:grid-cols-3">
+    <div class="rounded-xl border border-slate-200 p-4 dark:border-white/10">
+      <p class="text-xs text-slate-500">{{t "settings.usage_cost"}}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{money .Usage.CostUSD}}</p>
+    </div>
+    <div class="rounded-xl border border-slate-200 p-4 dark:border-white/10">
+      <p class="text-xs text-slate-500">{{t "settings.usage_tokens"}}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{formatInt (int .Usage.Tokens)}}</p>
+    </div>
+    <div class="rounded-xl border border-slate-200 p-4 dark:border-white/10">
+      <p class="text-xs text-slate-500">{{t "settings.usage_month"}}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{.Usage.MonthCalls}}{{if gt .Usage.QuotaCalls 0}}<span class="text-sm font-normal text-slate-400"> / {{.Usage.QuotaCalls}}</span>{{end}}</p>
+    </div>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <h2 class="mb-4 text-sm font-semibold">{{t "settings.default_provider"}}</h2>
+  <div class="grid gap-3 sm:grid-cols-3">
+    {{range .Providers}}
+    <div class="rounded-xl border border-slate-200 p-3 text-sm dark:border-white/10">
+      <p class="font-medium">{{.Name}}</p>
+      <p class="mt-1 text-xs text-slate-500">{{kindLabel .Kind}} · {{if .Enabled}}<span class="text-emerald-600 dark:text-emerald-400">{{t "providers.enabled"}}</span>{{else}}{{t "providers.disabled"}}{{end}}</p>
+    </div>
+    {{else}}
+    <p class="text-sm text-slate-500">{{t "providers.empty"}}</p>
+    {{end}}
+  </div>
+</section>
+{{template "layout_end" .}}
+{{end}}

@@ -1,0 +1,12 @@
+.git
+.gitignore
+*.md
+!README.md
+web/node_modules
+uploads
+data
+.devwatch
+contentgen
+coverage.out
+coverage.html
+*.log

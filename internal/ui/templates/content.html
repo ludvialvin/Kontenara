@@ -1,0 +1,157 @@
+{{define "content"}}
+{{template "layout_start" .}}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">{{t "content.title"}}</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "content.subtitle"}}</p>
+  </div>
+</div>
+{{template "flash" .}}
+
+<section id="new" class="card mb-6">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold">{{t "content.new"}}</h2>
+    <div class="flex items-center gap-2 text-xs">
+      <label class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+        <input type="checkbox" id="stream-toggle" class="h-3.5 w-3.5 rounded border-slate-300 text-cyan-600">
+        {{t "content.stream_toggle"}}
+      </label>
+    </div>
+  </div>
+  <form id="content-form" method="post" action="/content" class="grid gap-4 md:grid-cols-2" data-loading-form>
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="md:col-span-2">
+      <label class="label" for="template">{{t "content.template"}}</label>
+      <select class="input" id="template" name="template">
+        <option value="">{{t "content.template_none"}}</option>
+        {{range .Templates}}<option value="{{.Key}}" data-format="{{.Format}}" data-tone="{{.Tone}}">{{tplName . $.Lang}}</option>{{end}}
+      </select>
+    </div>
+    <div class="md:col-span-2">
+      <label class="label" for="title">{{t "content.title_field"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+      <input class="input" id="title" name="title" type="text" maxlength="200" placeholder="{{t "content.topic_hint"}}">
+    </div>
+    <div class="md:col-span-2">
+      <label class="label" for="prompt">{{t "content.topic"}}</label>
+      <textarea class="input min-h-[88px]" id="prompt" name="prompt" required placeholder="{{t "content.topic_hint"}}"></textarea>
+    </div>
+    <div>
+      <label class="label" for="format">{{t "content.format"}}</label>
+      <select class="input" id="format" name="format">
+        <option value="blog">{{t "content.format.blog"}}</option>
+        <option value="news">{{t "content.format.news"}}</option>
+        <option value="article">{{t "content.format.article"}}</option>
+      </select>
+    </div>
+    <div>
+      <label class="label" for="tone">{{t "content.tone"}}</label>
+      <select class="input" id="tone" name="tone">
+        <option value="professional">{{t "content.tone.professional"}}</option>
+        <option value="casual">{{t "content.tone.casual"}}</option>
+        <option value="persuasive">{{t "content.tone.persuasive"}}</option>
+        <option value="informative">{{t "content.tone.informative"}}</option>
+      </select>
+    </div>
+    <div>
+      <label class="label" for="lang">{{t "content.language"}}</label>
+      <select class="input" id="lang" name="lang">
+        <option value="en" {{if eq (printf "%s" "en") .Lang}}selected{{end}}>English</option>
+        <option value="id" {{if eq (printf "%s" "id") .Lang}}selected{{end}}>Bahasa Indonesia</option>
+      </select>
+    </div>
+    <div>
+      <label class="label" for="provider">{{t "content.provider"}}</label>
+      <select class="input" id="provider" name="provider_id">
+        <option value="0">{{t "content.provider_auto"}}</option>
+        {{range .Providers}}{{if .Enabled}}<option value="{{.ID}}">{{.Name}} · {{.Model}}</option>{{end}}{{end}}
+      </select>
+    </div>
+    <div>
+      <label class="label" for="tags">{{t "tags.label"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+      <input class="input" id="tags" name="tags" type="text" placeholder="seo, tutorial, ai">
+    </div>
+    <div>
+      <label class="label" for="folder">{{t "folders.label"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+      <input class="input" id="folder" name="folder" type="text" maxlength="80" placeholder="marketing">
+    </div>
+    <div class="md:col-span-2 flex justify-end gap-2">
+      <button type="submit" class="btn-primary" data-loading-text="{{t "content.generating"}}">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z"/></svg>
+        {{t "content.generate"}}
+      </button>
+    </div>
+  </form>
+  <div id="stream-panel" class="mt-4 hidden">
+    <div class="mb-2 flex items-center justify-between text-xs text-slate-500">
+      <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-500"></span>{{t "content.streaming"}}</span>
+      <span id="stream-count" class="tabular-nums">0</span>
+    </div>
+    <div id="stream-output" class="prose-cg max-h-[28rem] overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-white/10 dark:bg-white/5"></div>
+    <div class="mt-3 flex justify-end gap-2">
+      <button type="button" id="stream-copy" class="btn-secondary">{{t "content.copy"}}</button>
+      <button type="button" id="stream-save" class="btn-primary">{{t "content.save"}}</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-sm font-semibold">{{t "dash.recent_content"}}</h2>
+    <form method="get" action="/content" class="flex items-center gap-2">
+      {{if .TagFilter}}<input type="hidden" name="tag" value="{{.TagFilter}}">{{end}}
+      <input class="input !w-56 !py-1.5 text-sm" type="search" name="q" value="{{.Query}}" placeholder="{{t "content.search"}}">
+    </form>
+  </div>
+  {{if .Tags}}
+  <div class="mb-4 flex flex-wrap items-center gap-1.5">
+    <a href="/content{{if .Query}}?q={{.Query}}{{end}}" class="badge {{if not .TagFilter}}!border-cyan-300 !text-cyan-700 dark:!text-cyan-300{{end}}">{{t "common.all"}}</a>
+    {{range .Tags}}<a href="/content?tag={{.}}" class="badge {{if eq . $.TagFilter}}!border-cyan-300 !text-cyan-700 dark:!text-cyan-300{{end}}">#{{.}}</a>{{end}}
+  </div>
+  {{end}}
+  {{if .Contents}}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-500 dark:border-white/10">
+          <th class="pb-2 pr-3 font-medium">{{t "content.title_field"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "content.format"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "tags.label"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "content.provider"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "content.body"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "content.created_at"}}</th>
+          <th class="pb-2 text-right font-medium">{{t "common.actions"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Contents}}
+        <tr class="border-b border-slate-100 last:border-0 dark:border-white/5">
+          <td class="max-w-[20rem] py-2.5 pr-3">
+            <a href="/content/{{.ID}}" class="font-medium hover:text-cyan-600 dark:hover:text-cyan-400">{{snippet .Title 60}}</a>
+            {{if .Folder}}<span class="block text-[11px] text-slate-400">📁 {{.Folder}}</span>{{end}}
+          </td>
+          <td class="py-2.5 pr-3"><span class="badge">{{.Format}}</span></td>
+          <td class="max-w-[10rem] py-2.5 pr-3">
+            {{range .Tags}}<a href="/content?tag={{.}}" class="badge mr-1 mb-1 !border-transparent !bg-slate-100 dark:!bg-white/10">#{{.}}</a>{{end}}
+          </td>
+          <td class="whitespace-nowrap py-2.5 pr-3 text-slate-500">{{.ProviderName}}</td>
+          <td class="whitespace-nowrap py-2.5 pr-3 text-slate-500">{{trf "content.word_count" .WordCount}}</td>
+          <td class="whitespace-nowrap py-2.5 pr-3 text-slate-500">{{dateShort .CreatedAt}}</td>
+          <td class="whitespace-nowrap py-2.5 text-right">
+            <a href="/content/{{.ID}}" class="btn-ghost">{{t "common.edit"}}</a>
+            <button type="button" class="btn-ghost !text-rose-600 dark:!text-rose-400" data-action="delete-item" data-url="/api/contents/{{.ID}}" data-confirm="{{t "content.confirm_delete"}}">{{t "common.delete"}}</button>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <div class="py-10 text-center">
+    <p class="text-sm font-medium">{{t "content.empty"}}</p>
+    <p class="mt-1 text-xs text-slate-500">{{t "content.empty_hint"}}</p>
+  </div>
+  {{end}}
+</section>
+{{template "confirm_modal" .}}
+{{template "layout_end" .}}
+{{end}}

@@ -1,0 +1,97 @@
+{{define "users"}}
+{{template "layout_start" .}}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">{{t "users.title"}}</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "users.subtitle"}}</p>
+  </div>
+  <button type="button" class="btn-primary" data-action="open-user-modal" data-mode="create">{{t "users.new"}}</button>
+</div>
+{{template "flash" .}}
+
+<section class="card">
+  {{if .Users}}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-500 dark:border-white/10">
+          <th class="pb-2 pr-3 font-medium">{{t "auth.username"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "users.role"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "users.status"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "users.quota"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "users.2fa"}}</th>
+          <th class="pb-2 text-right font-medium">{{t "common.actions"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Users}}
+        <tr class="border-b border-slate-100 last:border-0 dark:border-white/5">
+          <td class="py-2.5 pr-3">
+            <span class="font-medium">{{.Username}}</span>
+            {{if eq .ID $.User.ID}}<span class="badge ml-1">{{t "users.you"}}</span>{{end}}
+          </td>
+          <td class="py-2.5 pr-3"><span class="badge {{if eq .Role "admin"}}!border-cyan-300 !text-cyan-700 dark:!text-cyan-300{{end}}">{{roleLabel .Role}}</span></td>
+          <td class="py-2.5 pr-3">
+            {{if .Enabled}}<span class="text-emerald-600 dark:text-emerald-400">{{t "providers.enabled"}}</span>{{else}}<span class="text-slate-400">{{t "providers.disabled"}}</span>{{end}}
+          </td>
+          <td class="py-2.5 pr-3 text-slate-500">
+            {{if gt .QuotaCalls 0}}{{.CallsUsed}} / {{.QuotaCalls}}{{else}}{{t "users.unlimited"}}{{end}}
+          </td>
+          <td class="py-2.5 pr-3">{{if .TwoFAEnabled}}<span class="text-emerald-600 dark:text-emerald-400">{{t "providers.enabled"}}</span>{{else}}<span class="text-slate-400">—</span>{{end}}</td>
+          <td class="whitespace-nowrap py-2.5 text-right">
+            <button type="button" class="btn-ghost" data-action="open-user-modal" data-mode="edit"
+              data-id="{{.ID}}" data-username="{{.Username}}" data-role="{{.Role}}" data-enabled="{{.Enabled}}" data-quota="{{.QuotaCalls}}">{{t "common.edit"}}</button>
+            {{if ne .ID $.User.ID}}
+            <button type="button" class="btn-ghost !text-rose-600 dark:!text-rose-400" data-action="delete-item" data-url="/api/users/{{.ID}}" data-confirm="{{trf "users.confirm_delete" .Username}}">{{t "common.delete"}}</button>
+            {{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="py-8 text-center text-sm text-slate-500">{{t "users.empty"}}</p>
+  {{end}}
+</section>
+
+<div id="user-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+  <div class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#0b1120]">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-base font-semibold" id="user-modal-title">{{t "users.new"}}</h2>
+      <button type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5" data-action="close-user-modal" aria-label="{{t "common.close"}}">✕</button>
+    </div>
+    <form id="user-form" class="grid gap-4" data-create-title="{{t "users.new"}}" data-edit-title="{{t "users.edit"}}">
+      <input type="hidden" name="id" id="uf-id" value="">
+      <div>
+        <label class="label" for="uf-username">{{t "auth.username"}}</label>
+        <input class="input" id="uf-username" name="username" type="text" minlength="3" maxlength="40" required autocomplete="off">
+      </div>
+      <div>
+        <label class="label" for="uf-password">{{t "auth.password"}} <span class="text-slate-400" id="uf-pw-hint"></span></label>
+        <input class="input" id="uf-password" name="password" type="password" autocomplete="new-password">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="label" for="uf-role">{{t "users.role"}}</label>
+          <select class="input" id="uf-role" name="role">
+            <option value="editor">{{t "roles.editor"}}</option>
+            <option value="admin">{{t "roles.admin"}}</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="uf-quota">{{t "users.quota"}}</label>
+          <input class="input" id="uf-quota" name="quota_calls" type="number" min="0" value="0">
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="uf-enabled" name="enabled" value="1" checked class="h-4 w-4 rounded border-slate-300 text-cyan-600"> {{t "users.active"}}</label>
+      <div class="flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-white/5">
+        <button type="button" class="btn-secondary" data-action="close-user-modal">{{t "common.cancel"}}</button>
+        <button type="submit" class="btn-primary">{{t "common.save"}}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{{template "confirm_modal" .}}
+{{template "layout_end" .}}
+{{end}}

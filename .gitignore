@@ -1,0 +1,30 @@
+# build & run
+contentgen
+/devwatch
+.devwatch/
+coverage.out
+coverage.html
+*.exe
+*.test
+*.out
+
+# environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# runtime data
+data/master.key
+uploads/
+*.mp3
+*.mp4
+*.wav
+
+# node / tailwind
+web/node_modules/
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/

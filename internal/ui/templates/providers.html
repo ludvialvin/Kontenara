@@ -1,0 +1,151 @@
+{{define "providers"}}
+{{template "layout_start" .}}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">{{t "providers.title"}}</h1>
+    <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">{{t "providers.subtitle"}}</p>
+  </div>
+  <button type="button" class="btn-primary" data-action="open-provider-modal" data-mode="create">{{t "providers.new"}}</button>
+</div>
+{{template "flash" .}}
+
+<div class="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/5 dark:text-emerald-300">
+  <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+  <div>
+    <p class="font-medium">{{t "providers.security"}}</p>
+    <p class="mt-0.5 text-xs opacity-80">{{t "providers.security_text"}}</p>
+  </div>
+</div>
+
+{{if .Providers}}
+<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+  {{range .Providers}}
+  <div class="card flex flex-col" data-provider-card>
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h3 class="truncate text-sm font-semibold">{{.Name}}</h3>
+          <span class="badge">{{kindLabel .Kind}}</span>
+        </div>
+        <p class="mt-1 truncate text-xs text-slate-500">{{.BaseURL}}</p>
+      </div>
+      <button type="button" role="switch" aria-checked="{{.Enabled}}" data-action="toggle-provider" data-id="{{.ID}}" data-enabled="{{.Enabled}}"
+        class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition {{if .Enabled}}bg-cyan-500{{else}}bg-slate-300 dark:bg-white/10{{end}}">
+        <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition {{if .Enabled}}translate-x-6{{else}}translate-x-1{{end}}"></span>
+      </button>
+    </div>
+    <dl class="mt-4 space-y-2 text-xs">
+      <div class="flex justify-between gap-2"><dt class="text-slate-500">{{t "providers.mode"}}</dt><dd class="font-medium">{{if eq .Mode "local"}}{{t "providers.mode.local"}}{{else}}{{t "providers.mode.cloud"}}{{end}}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="text-slate-500">{{t "common.model"}}</dt><dd class="truncate font-medium">{{.Model}}</dd></div>
+      {{if .Prices}}<div class="flex justify-between gap-2"><dt class="text-slate-500">{{t "providers.prices"}}</dt><dd class="font-medium">{{len .Prices}} {{t "providers.models"}}</dd></div>{{end}}
+      <div class="flex justify-between gap-2"><dt class="text-slate-500">{{t "providers.api_key"}}</dt><dd class="font-medium">{{if .HasKey}}<span class="text-emerald-600 dark:text-emerald-400">{{t "providers.api_key_set"}}</span> <span class="font-mono">{{.APIKeyHint}}</span>{{else}}<span class="text-amber-600 dark:text-amber-400">{{t "providers.api_key_missing"}}</span>{{end}}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="text-slate-500">{{t "providers.enabled"}}</dt><dd class="font-medium">{{if .Enabled}}<span class="text-emerald-600 dark:text-emerald-400">{{t "providers.enabled"}}</span>{{else}}<span class="text-slate-500">{{t "providers.disabled"}}</span>{{end}}</dd></div>
+    </dl>
+    <div class="mt-4 flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100 pt-3 dark:border-white/5">
+      <button type="button" class="btn-ghost text-xs" data-action="test-provider" data-id="{{.ID}}" data-loading-text="{{t "providers.testing"}}">{{t "providers.test"}}</button>
+      <button type="button" class="btn-ghost text-xs" data-action="open-provider-modal" data-mode="edit"
+        data-id="{{.ID}}" data-name="{{.Name}}" data-kind="{{.Kind}}" data-mode-value="{{.Mode}}" data-url="{{.BaseURL}}" data-model="{{.Model}}" data-enabled="{{.Enabled}}" data-has-key="{{.HasKey}}" data-hint="{{.APIKeyHint}}" data-prices="{{jsonify .Prices}}" data-timeout="{{.TimeoutSeconds}}" data-retries="{{.MaxRetries}}">{{t "common.edit"}}</button>
+      <button type="button" class="btn-ghost text-xs !text-rose-600 dark:!text-rose-400" data-action="delete-item" data-url="/api/providers/{{.ID}}" data-confirm="{{trf "providers.confirm_delete" .Name}}">{{t "common.delete"}}</button>
+    </div>
+  </div>
+  {{end}}
+</div>
+{{else}}
+<div class="card py-12 text-center">
+  <p class="text-sm font-medium">{{t "providers.empty"}}</p>
+  <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">{{t "providers.empty_hint"}}</p>
+  <button type="button" class="btn-primary mx-auto mt-4" data-action="open-provider-modal" data-mode="create">{{t "providers.new"}}</button>
+</div>
+{{end}}
+
+{{template "provider_modal" .}}
+{{template "confirm_modal" .}}
+{{template "layout_end" .}}
+{{end}}
+
+{{define "provider_modal"}}
+<div id="provider-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+  <div class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#0b1120]">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-base font-semibold" id="provider-modal-title">{{t "providers.new"}}</h2>
+      <button type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5" data-action="close-provider-modal" aria-label="{{t "common.close"}}">✕</button>
+    </div>
+    <form id="provider-form" class="grid gap-4 md:grid-cols-2" data-provider-form data-create-title="{{t "providers.new"}}" data-edit-title="{{t "providers.edit"}}">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="id" id="pf-id" value="">
+      <div class="md:col-span-2">
+        <label class="label" for="pf-preset">{{t "providers.preset"}}</label>
+        <select class="input" id="pf-preset">
+          <option value="">{{t "common.none"}}</option>
+          {{range .ProviderPresets}}<option value="{{.Key}}">{{.Name}} · {{.Kind}} ({{.Mode}})</option>{{end}}
+        </select>
+      </div>
+      <div>
+        <label class="label" for="pf-name">{{t "providers.name"}}</label>
+        <input class="input" id="pf-name" name="name" type="text" required maxlength="120">
+      </div>
+      <div>
+        <label class="label" for="pf-kind">{{t "providers.kind"}}</label>
+        <select class="input" id="pf-kind" name="kind">
+          <option value="text">{{t "providers.kind.text"}}</option>
+          <option value="video">{{t "providers.kind.video"}}</option>
+          <option value="audio">{{t "providers.kind.audio"}}</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="pf-mode">{{t "providers.mode"}}</label>
+        <select class="input" id="pf-mode" name="mode">
+          <option value="cloud">{{t "providers.mode.cloud"}}</option>
+          <option value="local">{{t "providers.mode.local"}}</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="pf-model">{{t "providers.model"}}</label>
+        <input class="input" id="pf-model" name="model" type="text" maxlength="160">
+      </div>
+      <div class="md:col-span-2">
+        <label class="label" for="pf-url">{{t "providers.url"}}</label>
+        <input class="input font-mono text-[13px]" id="pf-url" name="base_url" type="url" required placeholder="https://api.example.com/v1">
+      </div>
+      <div class="md:col-span-2">
+        <label class="label" for="pf-key">{{t "providers.api_key"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+        <input class="input font-mono text-[13px]" id="pf-key" name="api_key" type="password" autocomplete="new-password" placeholder="sk-...">
+        <p class="mt-1 text-xs text-slate-500" id="pf-key-hint">{{t "providers.api_key_hint"}}</p>
+        <label class="mt-2 flex items-center gap-2 text-xs text-slate-500" id="pf-clear-wrap"><input type="checkbox" name="clear_key" value="1" class="rounded border-slate-300"> {{t "providers.clear_key"}}</label>
+      </div>
+      <div class="md:col-span-2">
+        <label class="label" for="pf-extra">{{t "providers.extra_kinds"}}</label>
+        <input class="input" id="pf-extra" name="extra_kinds" type="text" placeholder="text, audio">
+      </div>
+      <div class="md:col-span-2 grid gap-3 sm:grid-cols-3">
+        <div>
+          <label class="label" for="pf-timeout">{{t "providers.timeout"}}</label>
+          <input class="input" id="pf-timeout" name="timeout_seconds" type="number" min="10" max="600" value="120">
+        </div>
+        <div>
+          <label class="label" for="pf-retries">{{t "providers.max_retries"}}</label>
+          <input class="input" id="pf-retries" name="max_retries" type="number" min="0" max="3" value="0">
+        </div>
+        <div>
+          <label class="label" for="pf-poll">{{t "providers.poll_interval"}}</label>
+          <input class="input" id="pf-poll" name="poll_interval_ms" type="number" min="50" max="5000" placeholder="250">
+        </div>
+      </div>
+      <div class="md:col-span-2">
+        <label class="label" for="pf-prices">{{t "providers.prices"}}</label>
+        <textarea class="input font-mono text-xs" id="pf-prices" name="prices" rows="2" placeholder='{"gpt-4o-mini": {"input": 0.15, "output": 0.6}}'></textarea>
+        <p class="mt-1 text-xs text-slate-500">{{t "providers.prices_hint"}}</p>
+      </div>
+      <div class="md:col-span-2 flex items-center gap-2">
+        <input type="checkbox" id="pf-enabled" name="enabled" value="1" checked class="h-4 w-4 rounded border-slate-300 text-cyan-600">
+        <label for="pf-enabled" class="text-sm">{{t "providers.enabled"}}</label>
+      </div>
+      <div class="md:col-span-2 flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-white/5">
+        <button type="button" class="btn-secondary" data-action="close-provider-modal">{{t "common.cancel"}}</button>
+        <button type="submit" class="btn-primary">{{t "common.save"}}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script type="application/json" id="provider-presets">{{jsonify .ProviderPresets}}</script>
+{{end}}

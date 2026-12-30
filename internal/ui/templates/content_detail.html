@@ -1,0 +1,152 @@
+{{define "content_detail"}}
+{{template "layout_start" .}}
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+  <div class="min-w-0">
+    <a href="/content" class="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">← {{t "content.title"}}</a>
+    <h1 class="mt-1 truncate text-2xl font-semibold tracking-tight">{{.Content.Title}}</h1>
+    <p class="mt-1 text-xs text-slate-500">{{date .Content.CreatedAt}} · {{t "content.provider"}}: {{.Content.ProviderName}} · {{trf "content.word_count" .Content.WordCount}}{{if .Content.Template}} · {{.Content.Template}}{{end}}</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="/content/{{.Content.ID}}/export?format=md" class="btn-secondary">{{t "export.md"}}</a>
+    <a href="/content/{{.Content.ID}}/export?format=html" class="btn-secondary">{{t "export.html"}}</a>
+    <a href="/content/{{.Content.ID}}/export?format=pdf" class="btn-secondary">{{t "export.pdf"}}</a>
+    <a href="/content/{{.Content.ID}}/export?format=txt" class="btn-secondary">{{t "export.txt"}}</a>
+    <button type="button" class="btn-secondary" data-action="copy-content" data-target="content-body">{{t "content.copy"}}</button>
+    <button type="button" class="btn-secondary" data-action="delete-item" data-url="/api/contents/{{.Content.ID}}" data-confirm="{{t "content.confirm_delete"}}" data-redirect="/content">{{t "content.delete"}}</button>
+  </div>
+</div>
+{{template "flash" .}}
+
+<div class="grid gap-4 lg:grid-cols-3">
+  <div class="lg:col-span-2">
+    {{if .Edit}}
+    <section class="card mb-4">
+      <h2 class="mb-4 text-sm font-semibold">{{t "content.edit"}}</h2>
+      <form method="post" action="/content/{{.Content.ID}}" class="grid gap-4">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <div>
+          <label class="label" for="title">{{t "content.title_field"}}</label>
+          <input class="input" id="title" name="title" type="text" value="{{.Content.Title}}" maxlength="200" required>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          <div>
+            <label class="label" for="format">{{t "content.format"}}</label>
+            <select class="input" id="format" name="format">
+              <option value="blog" {{if eq .Content.Format "blog"}}selected{{end}}>{{t "content.format.blog"}}</option>
+              <option value="news" {{if eq .Content.Format "news"}}selected{{end}}>{{t "content.format.news"}}</option>
+              <option value="article" {{if eq .Content.Format "article"}}selected{{end}}>{{t "content.format.article"}}</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="tone">{{t "content.tone"}}</label>
+            <select class="input" id="tone" name="tone">
+              <option value="professional" {{if eq .Content.Tone "professional"}}selected{{end}}>{{t "content.tone.professional"}}</option>
+              <option value="casual" {{if eq .Content.Tone "casual"}}selected{{end}}>{{t "content.tone.casual"}}</option>
+              <option value="persuasive" {{if eq .Content.Tone "persuasive"}}selected{{end}}>{{t "content.tone.persuasive"}}</option>
+              <option value="informative" {{if eq .Content.Tone "informative"}}selected{{end}}>{{t "content.tone.informative"}}</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="lang">{{t "content.language"}}</label>
+            <select class="input" id="lang" name="lang">
+              <option value="en" {{if eq .Content.Language "en"}}selected{{end}}>English</option>
+              <option value="id" {{if eq .Content.Language "id"}}selected{{end}}>Bahasa Indonesia</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="label" for="tags">{{t "tags.label"}}</label>
+            <input class="input" id="tags" name="tags" type="text" value="{{join .Content.Tags ", "}}">
+          </div>
+          <div>
+            <label class="label" for="folder">{{t "folders.label"}}</label>
+            <input class="input" id="folder" name="folder" type="text" value="{{.Content.Folder}}">
+          </div>
+        </div>
+        <div>
+          <label class="label" for="body">{{t "content.body"}} <span class="text-slate-400">— {{t "content.edit_body_hint"}}</span></label>
+          <textarea class="input min-h-[360px] font-mono text-[13px] leading-relaxed" id="body" name="body" required>{{.Content.Body}}</textarea>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="label" for="meta_title">{{t "content.meta_title"}}</label>
+            <input class="input" id="meta_title" name="meta_title" type="text" value="{{.Content.MetaTitle}}" maxlength="300">
+          </div>
+          <div>
+            <label class="label" for="keywords">{{t "content.keywords"}}</label>
+            <input class="input" id="keywords" name="keywords" type="text" value="{{.Content.Keywords}}">
+          </div>
+          <div class="md:col-span-2">
+            <label class="label" for="meta_description">{{t "content.meta_description"}}</label>
+            <textarea class="input" id="meta_description" name="meta_description" rows="2" maxlength="500">{{.Content.MetaDesc}}</textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <a href="/content/{{.Content.ID}}" class="btn-secondary">{{t "common.cancel"}}</a>
+          <button type="submit" class="btn-primary">{{t "content.save_changes"}}</button>
+        </div>
+      </form>
+    </section>
+    {{else}}
+    <section class="card mb-4">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="badge">{{.Content.Format}}</span>
+          {{range .Content.Tags}}<a href="/content?tag={{.}}" class="badge !border-transparent !bg-slate-100 dark:!bg-white/10">#{{.}}</a>{{end}}
+          {{if .Content.Folder}}<span class="text-xs text-slate-400">📁 {{.Content.Folder}}</span>{{end}}
+        </div>
+        <a href="/content/{{.Content.ID}}?edit=1" class="btn-primary">{{t "content.edit"}}</a>
+      </div>
+      <article id="content-body" class="prose-cg max-w-none text-[15px] leading-7">{{.Content.Body}}</article>
+    </section>
+    {{end}}
+  </div>
+
+  <div class="space-y-4">
+    <section class="card">
+      <h2 class="mb-3 text-sm font-semibold">{{t "content.seo"}}</h2>
+      <div class="mb-3 flex justify-end">
+        <button type="button" class="btn-secondary text-xs" data-action="suggest-seo" data-id="{{.Content.ID}}">{{t "content.seo_suggest"}}</button>
+      </div>
+      <dl class="space-y-3 text-sm">
+        <div>
+          <dt class="text-xs text-slate-500">{{t "content.meta_title"}}</dt>
+          <dd class="mt-0.5">{{default .Content.MetaTitle "—"}}</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-slate-500">{{t "content.meta_description"}}</dt>
+          <dd class="mt-0.5 text-slate-600 dark:text-slate-300">{{default .Content.MetaDesc "—"}}</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-slate-500">{{t "content.keywords"}}</dt>
+          <dd class="mt-0.5 font-mono text-xs text-slate-600 dark:text-slate-300">{{default .Content.Keywords "—"}}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2 class="mb-2 text-sm font-semibold">{{t "content.refine"}}</h2>
+      <p class="mb-3 text-xs text-slate-500">{{t "content.refine_hint"}}</p>
+      <form id="refine-form" class="grid gap-3" data-content-id="{{.Content.ID}}">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <textarea class="input min-h-[80px]" id="refine-instruction" name="instruction" required placeholder="{{t "content.refine_placeholder"}}"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <select class="input" id="refine-provider" name="provider_id">
+            <option value="0">{{t "content.provider_auto"}}</option>
+            {{range .Providers}}{{if .Enabled}}<option value="{{.ID}}">{{.Name}}</option>{{end}}{{end}}
+          </select>
+          <select class="input" id="refine-lang" name="language">
+            <option value="en">English</option>
+            <option value="id">Bahasa Indonesia</option>
+          </select>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="btn-primary" data-loading-text="{{t "content.refine_running"}}">{{t "content.refine_run"}}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{{template "layout_end" .}}
+{{end}}

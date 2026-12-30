@@ -1,0 +1,96 @@
+{{define "schedules"}}
+{{template "layout_start" .}}
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">{{t "schedules.title"}}</h1>
+  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "schedules.subtitle"}}</p>
+</div>
+{{template "flash" .}}
+
+<section class="card mb-6">
+  <h2 class="mb-4 text-sm font-semibold">{{t "schedules.new"}}</h2>
+  <form id="schedule-form" class="grid gap-4 md:grid-cols-2">
+    <div class="md:col-span-2">
+      <label class="label" for="sc-content">{{t "schedules.content"}}</label>
+      <select class="input" id="sc-content" name="content_id" required>
+        <option value="">{{t "schedules.choose_content"}}</option>
+        {{range .RecentContents}}<option value="{{.ID}}">{{snippet .Title 70}}</option>{{end}}
+      </select>
+    </div>
+    <div class="md:col-span-2">
+      <label class="label" for="sc-url">{{t "schedules.target"}}</label>
+      <input class="input font-mono text-[13px]" id="sc-url" name="target_url" type="url" required placeholder="https://example.com/api/publish">
+    </div>
+    <div>
+      <label class="label" for="sc-at">{{t "schedules.when"}}</label>
+      <input class="input" id="sc-at" name="scheduled_at" type="datetime-local" required>
+    </div>
+    <div>
+      <label class="label" for="sc-bearer">{{t "schedules.bearer"}} <span class="text-slate-400">({{t "common.optional"}})</span></label>
+      <input class="input font-mono text-[13px]" id="sc-bearer" name="auth_bearer" type="password" autocomplete="off">
+    </div>
+    <div class="md:col-span-2">
+      <label class="label" for="sc-headers">{{t "schedules.headers"}} <span class="text-slate-400">({{t "common.optional"}} JSON)</span></label>
+      <input class="input font-mono text-[13px]" id="sc-headers" name="headers" type="text" placeholder='{"X-Api-Key": "..."}'>
+    </div>
+    <div class="md:col-span-2 flex justify-end">
+      <button type="submit" class="btn-primary">{{t "schedules.add"}}</button>
+    </div>
+  </form>
+</section>
+
+<section class="card mb-6">
+  <h2 class="mb-3 text-sm font-semibold">{{t "schedules.upcoming"}}</h2>
+  {{if .Schedules}}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-500 dark:border-white/10">
+          <th class="pb-2 pr-3 font-medium">{{t "content.title_field"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "schedules.target"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "schedules.when"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "video.status"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "audit.detail"}}</th>
+          <th class="pb-2 text-right font-medium">{{t "common.actions"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Schedules}}
+        <tr class="border-b border-slate-100 last:border-0 dark:border-white/5">
+          <td class="max-w-[18rem] truncate py-2.5 pr-3 font-medium">{{snippet .Title 50}}</td>
+          <td class="max-w-[16rem] truncate py-2.5 pr-3 font-mono text-xs text-slate-500">{{.PublishURL}}</td>
+          <td class="whitespace-nowrap py-2.5 pr-3 text-slate-500">{{if .ScheduledAt}}{{date .ScheduledAt}}{{end}}</td>
+          <td class="py-2.5 pr-3"><span class="badge">{{publishStatusLabel .PublishStatus}}{{if eq .Status "pending"}}{{t "schedules.pending"}}{{end}}</span></td>
+          <td class="max-w-[16rem] truncate py-2.5 pr-3 text-xs text-rose-600 dark:text-rose-400">{{snippet .ErrorMessage 60}}</td>
+          <td class="py-2.5 text-right">
+            {{if eq .Status "pending"}}
+            <button type="button" class="btn-ghost !text-rose-600 dark:!text-rose-400" data-action="delete-item" data-url="/api/schedules/{{.ID}}" data-confirm="{{t "schedules.confirm_delete"}}">{{t "common.delete"}}</button>
+            {{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="text-sm text-slate-500">{{t "schedules.empty"}}</p>
+  {{end}}
+</section>
+
+<section class="card">
+  <h2 class="mb-3 text-sm font-semibold">{{t "schedules.history"}}</h2>
+  {{if .Published}}
+  <ul class="divide-y divide-slate-100 dark:divide-white/5">
+    {{range .Published}}
+    <li class="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+      <span class="badge {{if lt .StatusCode 400}}!border-emerald-300 !text-emerald-700 dark:!text-emerald-300{{else}}!border-rose-300 !text-rose-700 dark:!text-rose-300{{end}}">HTTP {{.StatusCode}}</span>
+      <span class="min-w-0 flex-1 truncate font-mono text-xs text-slate-500">{{.TargetURL}}</span>
+      <span class="text-xs text-slate-500">{{date .CreatedAt}}</span>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="text-sm text-slate-500">{{t "schedules.no_history"}}</p>
+  {{end}}
+</section>
+{{template "layout_end" .}}
+{{end}}

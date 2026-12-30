@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: kontenara-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql
+      MYSQL_DATABASE: kontenara
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pmysql"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    container_name: kontenara-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      ADDR: ":8080"
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: kontenara
+      DB_USER: root
+      DB_PASSWORD: mysql
+      UPLOAD_DIR: /app/uploads
+      COOKIE_SECURE: "false"
+      # Ganti di produksi: openssl rand -hex 32
+      APP_ENCRYPTION_KEY: ""
+      APP_SESSION_KEY: "ganti-dengan-secret-acak-panjang"
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: admin12345
+    ports:
+      - "8080:8080"
+    volumes:
+      - app_uploads:/app/uploads
+      - app_data:/app/data
+
+volumes:
+  mysql_data:
+  app_uploads:
+  app_data:

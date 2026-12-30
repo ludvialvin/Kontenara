@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kontenara"><defs>
+    <linearGradient id="fv-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset="0.55" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#fv-bg)"/>
+  <g id="fv-mark" transform="translate(0.00 -0.75)">
+    <path d="M32.00 7.00 Q36.00 18.00 47.00 22.00 Q36.00 26.00 32.00 37.00 Q28.00 26.00 17.00 22.00 Q28.00 18.00 32.00 7.00Z" fill="#ffffff"/>
+    <g stroke="#ffffff" stroke-width="6.5" stroke-linecap="round">
+      <line x1="18" y1="45" x2="46" y2="45"/>
+      <line x1="18" y1="55" x2="38" y2="55"/>
+    </g></g></svg>

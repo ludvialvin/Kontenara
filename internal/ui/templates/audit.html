@@ -1,0 +1,80 @@
+{{define "audit"}}
+{{template "layout_start" .}}
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">{{t "audit.title"}}</h1>
+  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "audit.subtitle"}}</p>
+</div>
+{{template "flash" .}}
+
+<section class="card mb-4">
+  <form method="get" action="/audit" class="grid gap-3 md:grid-cols-5 md:items-end">
+    <div class="md:col-span-2">
+      <label class="label" for="q">{{t "audit.search"}}</label>
+      <input class="input" id="q" name="q" type="search" value="{{.AuditQuery}}" placeholder="{{t "audit.search_hint"}}">
+    </div>
+    <div>
+      <label class="label" for="action">{{t "audit.action"}}</label>
+      <select class="input" id="action" name="action">
+        <option value="">{{t "common.all"}}</option>
+        {{range .AuditActions}}<option value="{{.}}" {{if eq . $.AuditAction}}selected{{end}}>{{t (printf "activity.%s" .)}}</option>{{end}}
+      </select>
+    </div>
+    <div>
+      <label class="label" for="from">{{t "audit.from"}}</label>
+      <input class="input" id="from" name="from" type="date" value="{{.AuditFrom}}">
+    </div>
+    <div>
+      <label class="label" for="to">{{t "audit.to"}}</label>
+      <input class="input" id="to" name="to" type="date" value="{{.AuditTo}}">
+    </div>
+    <div class="md:col-span-5 flex justify-end gap-2">
+      <a href="/audit" class="btn-secondary">{{t "common.reset"}}</a>
+      <button type="submit" class="btn-primary">{{t "common.filter"}}</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="text-sm font-semibold">{{t "audit.title"}} <span class="font-normal text-slate-400">({{formatInt .AuditTotal}})</span></h2>
+  </div>
+  {{if .Audit}}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-500 dark:border-white/10">
+          <th class="pb-2 pr-3 font-medium">{{t "content.created_at"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "audit.action"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "audit.user"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "audit.detail"}}</th>
+          <th class="pb-2 pr-3 font-medium">{{t "audit.ip"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Audit}}
+        <tr class="border-b border-slate-100 last:border-0 dark:border-white/5">
+          <td class="whitespace-nowrap py-2.5 pr-3 text-slate-500">{{date .CreatedAt}}</td>
+          <td class="py-2.5 pr-3"><span class="badge">{{t (printf "activity.%s" .Action)}}</span></td>
+          <td class="py-2.5 pr-3">{{default .Username "—"}}</td>
+          <td class="max-w-[28rem] truncate py-2.5 pr-3 text-slate-600 dark:text-slate-300" title="{{.Detail}}">{{snippet .Detail 80}}</td>
+          <td class="whitespace-nowrap py-2.5 pr-3 font-mono text-xs text-slate-500">{{default .IP "—"}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{if gt .AuditPages 1}}
+  <div class="mt-4 flex items-center justify-between text-xs text-slate-500">
+    <span>{{t "audit.page"}} {{.AuditPage}} / {{.AuditPages}}</span>
+    <div class="flex gap-2">
+      {{if gt .AuditPage 1}}<a class="btn-ghost" href="/audit?page={{sub .AuditPage 1}}&q={{.AuditQuery}}&action={{.AuditAction}}&from={{.AuditFrom}}&to={{.AuditTo}}">←</a>{{end}}
+      {{if lt .AuditPage .AuditPages}}<a class="btn-ghost" href="/audit?page={{add .AuditPage 1}}&q={{.AuditQuery}}&action={{.AuditAction}}&from={{.AuditFrom}}&to={{.AuditTo}}">→</a>{{end}}
+    </div>
+  </div>
+  {{end}}
+  {{else}}
+  <p class="py-8 text-center text-sm text-slate-500">{{t "audit.empty"}}</p>
+  {{end}}
+</section>
+{{template "layout_end" .}}
+{{end}}

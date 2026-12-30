@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kontenara"><defs>
+    <linearGradient id="kt-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset="0.55" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="kt-ink" gradientUnits="userSpaceOnUse" x1="32" y1="6" x2="32" y2="58">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcf1ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#kt-bg)"/>
+  <g id="kt-mark" transform="translate(0.00 -1.69)">
+    <path d="M32.00 9.00 Q35.20 18.80 45.00 22.00 Q35.20 25.20 32.00 35.00 Q28.80 25.20 19.00 22.00 Q28.80 18.80 32.00 9.00Z" fill="url(#kt-ink)"/>
+    <g stroke="url(#kt-ink)" stroke-width="4.4" stroke-linecap="round">
+      <line x1="20" y1="42" x2="44" y2="42"/>
+      <line x1="20" y1="49" x2="44" y2="49"/>
+      <line x1="20" y1="56" x2="38" y2="56"/>
+    </g></g></svg>

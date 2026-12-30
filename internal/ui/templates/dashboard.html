@@ -1,0 +1,166 @@
+{{define "dashboard"}}
+{{template "layout_start" .}}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">{{t "dash.title"}}</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{trf "dash.welcome" .Username}} — {{t "dash.subtitle"}}</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{t "dash.uptime"}}: {{t "dash.online"}}
+    </span>
+  </div>
+</div>
+{{template "flash" .}}
+
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="card">
+    <div class="flex items-center justify-between">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">{{t "dash.contents"}}</p>
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg></span>
+    </div>
+    <p class="mt-2 text-3xl font-semibold tabular-nums">{{.Stats.Contents}}</p>
+    <p class="mt-1 text-xs text-slate-500">{{trf "content.word_count" .Stats.Words}}</p>
+  </div>
+  <div class="card">
+    <div class="flex items-center justify-between">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">{{t "dash.videos"}}</p>
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>
+    </div>
+    <p class="mt-2 text-3xl font-semibold tabular-nums">{{.Stats.Videos}}</p>
+    <a href="/video" class="mt-1 inline-block text-xs text-cyan-600 hover:underline dark:text-cyan-400">{{t "common.view_all" }} →</a>
+  </div>
+  <div class="card">
+    <div class="flex items-center justify-between">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">{{t "dash.audios"}}</p>
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+    </div>
+    <p class="mt-2 text-3xl font-semibold tabular-nums">{{.Stats.Audios}}</p>
+    <a href="/audio" class="mt-1 inline-block text-xs text-cyan-600 hover:underline dark:text-cyan-400">{{t "common.view_all" }} →</a>
+  </div>
+  <div class="card">
+    <div class="flex items-center justify-between">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">{{t "dash.providers"}}</p>
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg></span>
+    </div>
+    <p class="mt-2 text-3xl font-semibold tabular-nums">{{.Stats.EnabledProviders}}<span class="text-base font-normal text-slate-400">/{{.Stats.Providers}}</span></p>
+    <a href="/providers" class="mt-1 inline-block text-xs text-cyan-600 hover:underline dark:text-cyan-400">{{t "nav.providers"}} →</a>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-4 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-sm font-semibold">{{t "dash.quick_create"}}</h2>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-3">
+      <a href="/content#new" class="group rounded-xl border border-slate-200 p-4 transition hover:border-cyan-300 hover:bg-cyan-50/40 dark:border-white/10 dark:hover:border-cyan-500/30 dark:hover:bg-cyan-500/5">
+        <span class="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+        <span class="block text-sm font-medium">{{t "nav.content"}}</span>
+        <span class="mt-0.5 block text-xs text-slate-500">{{t "content.subtitle"}}</span>
+      </a>
+      <a href="/video#new" class="group rounded-xl border border-slate-200 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-white/10 dark:hover:border-indigo-500/30 dark:hover:bg-indigo-500/5">
+        <span class="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>
+        <span class="block text-sm font-medium">{{t "nav.video"}}</span>
+        <span class="mt-0.5 block text-xs text-slate-500">{{t "video.subtitle"}}</span>
+      </a>
+      <a href="/schedules" class="group rounded-xl border border-slate-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40 dark:border-white/10 dark:hover:border-emerald-500/30 dark:hover:bg-emerald-500/5">
+        <span class="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+        <span class="block text-sm font-medium">{{t "nav.schedules"}}</span>
+        <span class="mt-0.5 block text-xs text-slate-500">{{t "schedules.subtitle"}}</span>
+      </a>
+      <a href="/audio#new" class="group rounded-xl border border-slate-200 p-4 transition hover:border-amber-300 hover:bg-amber-50/40 dark:border-white/10 dark:hover:border-amber-500/30 dark:hover:bg-amber-500/5">
+        <span class="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+        <span class="block text-sm font-medium">{{t "nav.audio"}}</span>
+        <span class="mt-0.5 block text-xs text-slate-500">{{t "audio.subtitle"}}</span>
+      </a>
+    </div>
+  </section>
+  <section class="card">
+    <h2 class="mb-3 text-sm font-semibold">{{t "dash.usage_title"}}</h2>
+    <dl class="space-y-2 text-sm">
+      <div class="flex justify-between"><dt class="text-slate-500">{{t "settings.usage_cost"}}</dt><dd class="font-medium tabular-nums">{{money .Usage.CostUSD}}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">{{t "settings.usage_tokens"}}</dt><dd class="font-medium tabular-nums">{{formatInt (int .Usage.Tokens)}}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">{{t "settings.usage_month"}}</dt><dd class="font-medium tabular-nums">{{.Usage.MonthCalls}}{{if gt .Usage.QuotaCalls 0}} / {{.Usage.QuotaCalls}}{{end}}</dd></div>
+    </dl>
+    {{if gt .Usage.QuotaCalls 0}}
+    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+      <div class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500" style="width: {{pctClamped (percent .Usage.MonthCalls .Usage.QuotaCalls)}}%"></div>
+    </div>
+    {{end}}
+    <a href="/settings" class="mt-3 inline-block text-xs text-cyan-600 hover:underline dark:text-cyan-400">{{t "settings.usage_detail"}} →</a>
+  </section>
+  <section class="card">
+    <h2 class="mb-3 text-sm font-semibold">{{t "dash.recent_assets"}}</h2>
+    {{if .RecentAssets}}
+    <ul class="space-y-2">
+      {{range .RecentAssets}}
+      <li class="flex items-center gap-3">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400">
+          {{if eq .Kind "video"}}<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>{{else}}<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>{{end}}
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-medium">{{snippet .Title 40}}</p>
+          <p class="text-xs text-slate-500">{{dateShort .CreatedAt}} · {{.ProviderName}}</p>
+        </div>
+      </li>
+      {{end}}
+    </ul>
+    {{else}}
+    <p class="text-sm text-slate-500">{{t "dash.empty"}}</p>
+    {{end}}
+  </section>
+</div>
+
+<div class="mt-6 grid gap-4 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-sm font-semibold">{{t "dash.recent_content"}}</h2>
+      <a href="/content" class="text-xs text-cyan-600 hover:underline dark:text-cyan-400">{{t "common.view_all"}}</a>
+    </div>
+    {{if .RecentContents}}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-500 dark:border-white/10">
+            <th class="pb-2 pr-3 font-medium">{{t "content.title_field"}}</th>
+            <th class="pb-2 pr-3 font-medium">{{t "content.format"}}</th>
+            <th class="pb-2 pr-3 font-medium">{{t "content.created_at"}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .RecentContents}}
+          <tr class="border-b border-slate-100 last:border-0 dark:border-white/5">
+            <td class="py-2 pr-3"><a href="/content/{{.ID}}" class="font-medium hover:text-cyan-600 dark:hover:text-cyan-400">{{snippet .Title 60}}</a></td>
+            <td class="py-2 pr-3"><span class="badge">{{.Format}}</span></td>
+            <td class="whitespace-nowrap py-2 pr-3 text-slate-500">{{dateShort .CreatedAt}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+    <p class="text-sm text-slate-500">{{t "dash.no_content"}}</p>
+    {{end}}
+  </section>
+  <section class="card">
+    <h2 class="mb-3 text-sm font-semibold">{{t "dash.activity"}}</h2>
+    {{if .Activity}}
+    <ul class="space-y-3">
+      {{range .Activity}}
+      <li class="flex gap-2 text-sm">
+        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500"></span>
+        <div class="min-w-0">
+          <p class="truncate">{{t (activityKey .Action)}}</p>
+          <p class="truncate text-xs text-slate-500">{{snippet .Detail 60}}</p>
+        </div>
+      </li>
+      {{end}}
+    </ul>
+    {{else}}
+    <p class="text-sm text-slate-500">{{t "dash.no_activity"}}</p>
+    {{end}}
+  </section>
+</div>
+{{template "layout_end" .}}
+{{end}}
